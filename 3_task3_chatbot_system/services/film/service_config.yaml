@@ -1,0 +1,42 @@
+service_id: "film"
+display_name: "Vé Phim"
+unit_label: "đơn vé"
+timezone: "Asia/Ho_Chi_Minh"
+schedule_cron: "15 6 * * *"
+
+data_readiness:
+  check_sql: >
+    SELECT
+      COUNT(*) AS row_count,
+      MAX(created_date) AS latest_vn_ts
+    FROM film.orders
+    WHERE DATE(created_date) = DATE %(report_date)s
+  min_rows: 10
+
+sla_thresholds:
+  wow_drop_pct: -12.0
+  paid_issue_failed_max_pct: 2.0
+  notify_fail_max_pct: 1.5
+  subsidy_gmv_cap_pct: 8.0
+
+section_base_scores:
+  S1: 70
+  S2: 56
+  S3: 60
+  S4: 54
+  S5: 50
+
+always_include_sections: ["S1"]
+
+prompt_context: >
+  Dịch vụ Vé Phim (đơn vị: đơn vé). Cuối tuần sản lượng cao nên ưu tiên so WoW cùng thứ tuần trước;
+  đặc biệt tách rõ lỗi đã trừ tiền nhưng rạp xuất vé failed/timeout (tập trung cụm rạp CGV 18h-21h)
+  và phân tách nguồn đồng tài trợ voucher (VNPAY/Vendor/Bank).
+
+superset_dashboard_url: "http://localhost:8000/#report?service_id=film"
+custom_sections:
+  - section_id: "custom_film_concession_by_vendor"
+    title: "Hiệu quả bán kèm Combo bỏng nước theo cụm rạp"
+    owner_team: "Film Business Team"
+    sql_file: "sql/custom_concession_by_vendor.sql"
+    alert_threshold: "concession_attach_rate_pct < 30.0"

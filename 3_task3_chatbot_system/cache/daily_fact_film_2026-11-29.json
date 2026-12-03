@@ -1,0 +1,349 @@
+{
+  "service_id": "film",
+  "report_date": "2026-11-29",
+  "data_status": "READY",
+  "fact_json": {
+    "service_id": "film",
+    "display_name": "Vé Phim",
+    "unit_label": "đơn vé",
+    "report_date": "2026-11-29",
+    "data_status": "READY",
+    "health_label": "Cảnh báo cao",
+    "superset_url": "http://localhost:8000/#report?service_id=film",
+    "section_scores": {
+      "S1": 95.0,
+      "S2": 94.0,
+      "S3": 98.0,
+      "S4": 78.0,
+      "S5": 88.0
+    },
+    "s1_kpi": {
+      "fulfilled_orders": 42,
+      "orders_dod_pct": 68.0,
+      "orders_wow_pct": -16.0,
+      "orders_avg_7d": 28.6,
+      "gross_gmv": 10660000,
+      "net_gmv": 9760000,
+      "aov": 253810,
+      "active_users": 32,
+      "completion_rate": 56.0
+    },
+    "s1_trend_7d": [
+      {
+        "report_date": "2026-11-22",
+        "service_id": "film",
+        "fulfilled_orders": 50,
+        "gross_gmv": 11530000,
+        "net_gmv": 11050000,
+        "active_users": 26,
+        "completion_rate": 89.3
+      },
+      {
+        "report_date": "2026-11-23",
+        "service_id": "film",
+        "fulfilled_orders": 25,
+        "gross_gmv": 5810000,
+        "net_gmv": 5530000,
+        "active_users": 17,
+        "completion_rate": 78.1
+      },
+      {
+        "report_date": "2026-11-24",
+        "service_id": "film",
+        "fulfilled_orders": 25,
+        "gross_gmv": 5810000,
+        "net_gmv": 5530000,
+        "active_users": 17,
+        "completion_rate": 78.1
+      },
+      {
+        "report_date": "2026-11-25",
+        "service_id": "film",
+        "fulfilled_orders": 25,
+        "gross_gmv": 5630000,
+        "net_gmv": 5350000,
+        "active_users": 17,
+        "completion_rate": 78.1
+      },
+      {
+        "report_date": "2026-11-26",
+        "service_id": "film",
+        "fulfilled_orders": 25,
+        "gross_gmv": 5810000,
+        "net_gmv": 5530000,
+        "active_users": 17,
+        "completion_rate": 78.1
+      },
+      {
+        "report_date": "2026-11-27",
+        "service_id": "film",
+        "fulfilled_orders": 25,
+        "gross_gmv": 5810000,
+        "net_gmv": 5530000,
+        "active_users": 17,
+        "completion_rate": 78.1
+      },
+      {
+        "report_date": "2026-11-28",
+        "service_id": "film",
+        "fulfilled_orders": 25,
+        "gross_gmv": 5630000,
+        "net_gmv": 5350000,
+        "active_users": 17,
+        "completion_rate": 78.1
+      },
+      {
+        "report_date": "2026-11-29",
+        "service_id": "film",
+        "fulfilled_orders": 42,
+        "gross_gmv": 10660000,
+        "net_gmv": 9760000,
+        "active_users": 32,
+        "completion_rate": 56
+      }
+    ],
+    "s2_funnel": [
+      {
+        "report_date": "2026-11-29",
+        "service_id": "film",
+        "step_order": 1,
+        "step_name": "Chọn suất & ghế (PRE_ORDER)",
+        "step_count": 90,
+        "drop_reason": "Bỏ giỏ trước khi tạo đơn",
+        "drop_count": 15,
+        "drop_pct": 16.7
+      },
+      {
+        "report_date": "2026-11-29",
+        "service_id": "film",
+        "step_order": 2,
+        "step_name": "Tạo đơn thanh toán (ORDERS)",
+        "step_count": 75,
+        "drop_reason": "Hết hạn / Chưa thanh toán (expired/initial)",
+        "drop_count": 21,
+        "drop_pct": 28
+      },
+      {
+        "report_date": "2026-11-29",
+        "service_id": "film",
+        "step_order": 3,
+        "step_name": "Thanh toán thành công (payment)",
+        "step_count": 54,
+        "drop_reason": "Trừ tiền nhưng rạp lỗi xuất vé (failed/timeout)",
+        "drop_count": 12,
+        "drop_pct": 22.2
+      },
+      {
+        "report_date": "2026-11-29",
+        "service_id": "film",
+        "step_order": 4,
+        "step_name": "Xuất vé thành công (issued)",
+        "step_count": 42,
+        "drop_reason": "Không có thất thoát thêm",
+        "drop_count": 0,
+        "drop_pct": 0
+      }
+    ],
+    "s3_anomalies": [
+      {
+        "report_date": "2026-11-29",
+        "service_id": "film",
+        "severity": "HIGH",
+        "alert_group": "TICKET_ISSUE_FAILURE",
+        "issue_title": "Tỷ lệ đơn đã trừ tiền nhưng rạp lỗi xuất vé vượt ngưỡng SLA 2%",
+        "hotspot": "Cụm rạp CGV (khung giờ 18h–21h VN)",
+        "metric_value": 22.2,
+        "threshold": "<= 2.0%",
+        "suggested_action": "Kiểm tra API xuất vé kết nối hệ thống CGV khung 18h–21h và ưu tiên hoàn tiền tự động (order_refund) cho các đơn bị timeout/failed.",
+        "owner_team": "[Tech]"
+      },
+      {
+        "report_date": "2026-11-29",
+        "service_id": "film",
+        "severity": "HIGH",
+        "alert_group": "NOTIFY_DELIVERY",
+        "issue_title": "Tỷ lệ gửi thông báo vé SMS/OTT thất bại vượt ngưỡng 1.5%",
+        "hotspot": "Cổng SMSC_TIMEOUT_504 & OTT_GATEWAY_ERR",
+        "metric_value": 6,
+        "threshold": "<= 1.5%",
+        "suggested_action": "Kiểm tra kết nối cổng SMSC và OTT Gateway để tránh khách đã có vé nhưng không nhận được mã QR.",
+        "owner_team": "[Tech]"
+      },
+      {
+        "report_date": "2026-11-29",
+        "service_id": "film",
+        "severity": "MEDIUM",
+        "alert_group": "PROMO_TIMEOUT",
+        "issue_title": "Phát sinh các giao dịch mã giảm giá không commit được (timeout/hold/release)",
+        "hotspot": "Mã CGV40K trên cổng voucher system",
+        "metric_value": 6,
+        "threshold": "<= 2 đơn",
+        "suggested_action": "Rà soát độ trễ API Voucher System cho chiến dịch CGV40K và giải phóng mã hold đúng hạn.",
+        "owner_team": "[Marketing]"
+      }
+    ],
+    "s4_channel_partner": [
+      {
+        "report_date": "2026-11-29",
+        "service_id": "film",
+        "dim_type": "BANK",
+        "dim_name": "BIG4",
+        "orders": 24,
+        "gmv": 5995000,
+        "wow_pct": -17.2,
+        "cr_pct": 54.5
+      },
+      {
+        "report_date": "2026-11-29",
+        "service_id": "film",
+        "dim_type": "BANK",
+        "dim_name": "OTHER_BANK",
+        "orders": 12,
+        "gmv": 3110000,
+        "wow_pct": -14.3,
+        "cr_pct": 66.7
+      },
+      {
+        "report_date": "2026-11-29",
+        "service_id": "film",
+        "dim_type": "BANK",
+        "dim_name": "VNPAY_WALLET",
+        "orders": 6,
+        "gmv": 1555000,
+        "wow_pct": -14.3,
+        "cr_pct": 46.2
+      },
+      {
+        "report_date": "2026-11-29",
+        "service_id": "film",
+        "dim_type": "PARTNER",
+        "dim_name": "Lotte",
+        "orders": 14,
+        "gmv": 3395000,
+        "wow_pct": -12.5,
+        "cr_pct": 63.6
+      },
+      {
+        "report_date": "2026-11-29",
+        "service_id": "film",
+        "dim_type": "PARTNER",
+        "dim_name": "CGV",
+        "orders": 14,
+        "gmv": 4165000,
+        "wow_pct": -17.6,
+        "cr_pct": 42.4
+      },
+      {
+        "report_date": "2026-11-29",
+        "service_id": "film",
+        "dim_type": "PARTNER",
+        "dim_name": "Galaxy",
+        "orders": 7,
+        "gmv": 1550000,
+        "wow_pct": -22.2,
+        "cr_pct": 70
+      },
+      {
+        "report_date": "2026-11-29",
+        "service_id": "film",
+        "dim_type": "PARTNER",
+        "dim_name": "BHD",
+        "orders": 7,
+        "gmv": 1550000,
+        "wow_pct": -12.5,
+        "cr_pct": 70
+      }
+    ],
+    "s5_customer_promo": {
+      "report_date": "2026-11-29",
+      "service_id": "film",
+      "new_user_pct": 53.1,
+      "returning_user_pct": 46.9,
+      "voucher_order_pct": 57.1,
+      "subsidy_gmv_pct": 8.44,
+      "top_vouchers_json": [
+        {
+          "orders": 18,
+          "voucher": "CGV40K",
+          "vnpay_vnd": 360000,
+          "vendor_vnd": 360000,
+          "subsidy_vnd": 720000
+        },
+        {
+          "orders": 6,
+          "voucher": "PHIM30K",
+          "vnpay_vnd": 180000,
+          "vendor_vnd": 0,
+          "subsidy_vnd": 180000
+        }
+      ]
+    },
+    "custom_sections": [
+      {
+        "section_id": "custom_film_concession_by_vendor",
+        "title": "Hiệu quả bán kèm Combo bỏng nước theo cụm rạp",
+        "owner_team": "Film Business Team",
+        "alert_threshold": "concession_attach_rate_pct < 30.0",
+        "rows": [
+          {
+            "vendor_name": "CGV",
+            "fulfilled_orders": 14,
+            "orders_with_concession": 7,
+            "concession_attach_rate_pct": 50,
+            "aov_with_concession": 395000,
+            "aov_ticket_only": 200000
+          },
+          {
+            "vendor_name": "Lotte",
+            "fulfilled_orders": 14,
+            "orders_with_concession": 7,
+            "concession_attach_rate_pct": 50,
+            "aov_with_concession": 285000,
+            "aov_ticket_only": 200000
+          },
+          {
+            "vendor_name": "BHD",
+            "fulfilled_orders": 7,
+            "orders_with_concession": 2,
+            "concession_attach_rate_pct": 28.6,
+            "aov_with_concession": 275000,
+            "aov_ticket_only": 200000
+          },
+          {
+            "vendor_name": "Galaxy",
+            "fulfilled_orders": 7,
+            "orders_with_concession": 2,
+            "concession_attach_rate_pct": 28.6,
+            "aov_with_concession": 275000,
+            "aov_ticket_only": 200000
+          }
+        ]
+      }
+    ]
+  },
+  "executive_summary": "* **Tổng quan & Tác động K\nênh/Đối tác (S1, S4):** Dịch vụ Vé Phim ghi nhận nhãn sức khỏe \"Cảnh báo cao\" với 42 đơn vé được hoàn thành (giảm -16.0% WoW), dù sản lượng DoD tăng 68.0% và completion_rate đạt 56.0%. Sự sụt giảm chủ yếu đến từ các đối tác chính như CGV (giảm -17.6% WoW, CR 42.4%) và khối ngân hàng BIG4 (giảm -17.2% WoW, CR 54.5%).\n* **Điểm rơi phễu & Cảnh báo nóng (S2, S3):** Phễu thanh toán gặp điểm nghẽn nghiêm trọng tại bước 3 với 12 đơn (chiếm 22.2%) đã trừ tiền nhưng rạp lỗi xuất vé (failed/timeout) - vượt ngưỡng SLA 2.0%, tập trung tại cụm rạp CGV khung giờ 18h–21h VN. Đồng thời, ghi nhận 6 sự cố gửi thông báo vé SMS/OTT thất bại (vượt ngưỡng 1.5%) và 6 giao dịch lỗi mã giảm giá CGV40K trên cổng voucher system (vượt ngưỡng 2 đơn).\n* **Đề xuất hành động (Tech & Marketing):** `[Tech]` Kiểm tra API xuất vé kết nối hệ thống CGV khung 18h–21h, ưu tiên hoàn tiền tự động cho các đơn timeout/failed, đồng thời kiểm tra kết nối cổng SMSC và OTT Gateway. `[Marketing]` Rà soát độ trễ API Voucher System cho chiến dịch CGV40K và giải phóng mã hold đúng hạn.",
+  "fact_check_passed": true,
+  "fact_check_reason": "All numbers verified against ground truth.",
+  "retry_count": 0,
+  "fallback_used": false,
+  "section_view": {
+    "max_sections": 5,
+    "selected_sections": [
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5"
+    ],
+    "hidden_sections": [],
+    "section_scores": {
+      "S1": 95.0,
+      "S2": 94.0,
+      "S3": 98.0,
+      "S4": 78.0,
+      "S5": 88.0
+    },
+    "hidden_high_alert_banners": []
+  },
+  "generated_at": "2026-12-03T09:58:18.325696+00:00"
+}

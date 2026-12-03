@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Superset — Báo cáo Sức khỏe Dịch vụ VNPAY (Bản Tinh Gọn)</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --white: #ffffff;
+    --subtle: #fafafa;
+    --border: #e2e5ea;
+    --border-light: #eff1f4;
+    --text: #22262a;
+    --text-2: #59606b;
+    --muted: #7a828e;
+    --teal: #20a7c9;
+    --teal-bg: #eaf6f9;
+    --navy: #334155;
+    --green: #15803d;
+    --green-bg: #ecfdf5;
+    --red: #c81e1e;
+    --red-bg: #fef2f2;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  /* 1. Top Bar (1 thanh duy nhất, chuẩn Superset trắng sạch) */
+  .topbar {
+    height: 54px;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .brand-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: #0e6f88;
+    background: var(--teal-bg);
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    height: 100%;
+  }
+  .tab {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 0 14px;
+    height: 100%;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-2);
+    cursor: pointer;
+  }
+  .tab:hover { color: var(--teal); }
+  .tab.active {
+    color: var(--text);
+    font-weight: 700;
+    border-bottom-color: var(--teal);
+  }
+
+  /* 2. Layout: Sidebar lọc bên trái (Superset) + Nội dung chính */
+  .layout {
+    display: flex;
+    min-height: calc(100vh - 54px);
+  }
+  .sidebar {
+    width: 240px;
+    min-width: 240px;
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: sticky;
+    top: 54px;
+    height: calc(100vh - 54px);
+  }
+  .sb-heading {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+  .field select {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid #cbd2d9;
+    border-radius: 4px;
+    background: var(--white);
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .field select:focus { outline: 2px solid var(--teal); border-color: var(--teal); }
+  .sb-note {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--subtle);
+    border: 1px solid var(--border-light);
+    padding: 10px;
+    border-radius: 4px;
+    line-height: 1.5;
+  }
+
+  /* Main Content */
+  .main {
+    flex: 1;
+    padding: 20px 26px 60px;
+    max-width: 1140px;
+  }
+  @media (max-width: 860px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+  .card-ai {
+    border-left: 4px solid var(--teal);
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .sec-num {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #0e6f88;
+    background: var(--teal-bg);
+    padding: 2px 7px;
+    border-radius: 3px;
+    margin-right: 6px;
+  }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .card-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+  .btn-sm {
+    height: 30px;
+    padding: 0 11px;
+    border: 1px solid #cbd2d9;
+    background: var(--white);
+    color: var(--text-2);
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-sm:hover { border-color: var(--teal); color: var(--teal); }
+
+  /* AI Summary bullets */
+  .ai-list {
+    margin-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .ai-list li { color: var(--text); }
+
+  /* KPI Row */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 900px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: var(--subtle);
+    border: 1px solid var(--border-light);
+    border-radius: 4px;
+    padding: 12px 14px;
+  }
+  .kpi-label { font-size: 12px; color: var(--text-2); margin-bottom: 4px; }
+  .kpi-val {
+    font-size: 23px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-diff { font-size: 12px; font-weight: 600; margin-top: 4px; }
+  .up { color: var(--green); }
+  .down { color: var(--red); }
+  .flat { color: var(--muted); }
+
+  /* 2-col inside card */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+  .sub-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-2);
+    margin-bottom: 10px;
+  }
+
+  /* Simple Clean Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  th {
+    text-align: left;
+    padding: 8px 10px;
+    background: var(--subtle);
+    color: var(--text-2);
+    font-weight: 600;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  th.num, td.num { text-align: right; }
+  td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  tr:last-child td { border-bottom: none; }
+
+  /* Funnel & Horizontal Bars */
+  .bar-list { display: flex; flex-direction: column; gap: 11px; }
+  .bar-item-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    margin-bottom: 4px;
+  }
+  .bar-track {
+    height: 18px;
+    background: #eef1f5;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.25s ease;
+  }
+
+  /* Severity tag */
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .tag-high { background: var(--red-bg); color: var(--red); }
+  .tag-med { background: var(--amber-bg); color: var(--amber); }
+  .tag-ok { background: var(--green-bg); color: var(--green); }
+
+  /* Chart SVG & Tooltip */
+  .svg-box svg { width: 100%; height: auto; display: block; }
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  .leg { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+  .tip {
+    position: fixed;
+    pointer-events: none;
+    background: #1f2937;
+    color: #fff;
+    padding: 7px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    display: none;
+    z-index: 999;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+  }
+
+  /* Notice when Top 3 mode is active */
+  .top3-notice {
+    background: var(--teal-bg);
+    border: 1px solid #b2dfec;
+    color: #0e6f88;
+    padding: 9px 14px;
+    border-radius: 4px;
+    font-size: 12.5px;
+    margin-bottom: 16px;
+  }
+
+  /* Simple Modal for Fact JSON */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 300;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--white);
+    border-radius: 6px;
+    max-width: 620px;
+    width: 100%;
+    overflow: hidden;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.2);
+  }
+  .modal-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+  }
+  .modal-body { padding: 16px 18px; }
+  pre {
+    background: #1e2430;
+    color: #e6edf3;
+    padding: 14px;
+    border-radius: 4px;
+    font-size: 12px;
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+  code {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 12px;
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP NAVBAR -->
+<header class="topbar">
+  <div class="brand">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4.5 12C4.5 8.96 6.96 6.5 10 6.5C12.2 6.5 13.7 8.1 15 10.2C16.1 8.4 17.3 7 19.2 7C20.9 7 22 8.4 22 10.2C22 12.1 20.6 13.5 18.8 13.5" stroke="#20A7C9" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M19.5 12C19.5 15.04 17.04 17.5 14 17.5C11.8 17.5 10.3 15.9 9 13.8C7.9 15.6 6.7 17 4.8 17C3.1 17 2 15.6 2 13.8C2 11.9 3.4 10.5 5.2 10.5" stroke="#1E293B" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+    <span class="brand-title" id="topTitle">Superset · Báo cáo Dịch vụ VnTaxi</span>
+    <span class="brand-tag">Bản mẫu tinh gọn</span>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" id="tabBtn-eda" onclick="setTab('eda')">1. Báo cáo Dịch vụ (EDA)</button>
+    <button class="tab" id="tabBtn-scale" onclick="setTab('scale')">2. Theo dõi Scale đa dịch vụ</button>
+  </nav>
+</header>
+
+<!-- BODY LAYOUT -->
+<div class="layout">
+  <!-- LEFT FILTER SIDEBAR (3 bộ lọc duy nhất) -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-heading">Bộ lọc Superset</div>
+
+    <div class="field">
+      <label for="fService">1. Chọn Dịch vụ</label>
+      <select id="fService" onchange="render()">
+        <option value="taxi">VnTaxi (Đặt xe)</option>
+        <option value="film">Vé Phim (V1 + V2)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="fDays">2. Mốc thời gian</label>
+      <select id="fDays" onchange="render()">
+        <option value="7">7 ngày gần nhất</option>
+        <option value="30" selected>30 ngày gần nhất</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="fLimit">3. Số Section hiển thị</label>
+      <select id="fLimit" onchange="render()">
+        <option value="5" selected>Đầy đủ (5 Section)</option>
+        <option value="3">Rút gọn (3 Section nóng nhất)</option>
+      </select>
+    </div>
+
+    <div class="sb-note">
+      <b>5 Section đã chốt:</b><br/>
+      1. Toàn cảnh Kinh doanh<br/>
+      2. Phễu &amp; Trạng thái GD<br/>
+      3. Cảnh báo bất thường<br/>
+      4. Kênh Ngân hàng &amp; Đối tác<br/>
+      5. Khách hàng &amp; Voucher
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main" id="mainArea"></main>
+</div>
+
+<!-- Tooltip -->
+<div class="tip" id="tip"></div>
+
+<!-- Modal: Số liệu SQL gửi cho AI / Langfuse Trace -->
+<div class="modal-bg" id="jsonModal" onclick="if(event.target===this) closeJson()">
+  <div class="modal">
+    <div class="modal-head">
+      <span id="modalTitle">Dữ liệu SQL nén gọn gửi cho AI đọc (chống bịa số)</span>
+      <button class="btn-sm" onclick="closeJson()">Đóng</button>
+    </div>
+    <div class="modal-body">
+      <p id="modalDesc" style="font-size:12.5px;color:var(--text-2);margin-bottom:10px;">
+        AI <b>không</b> đọc hàng chục nghìn dòng giao dịch. SQL tính sẵn đúng ~10 con số dưới đây, AI chỉ đọc để viết thành 3 dòng nhận xét ở đầu trang:
+      </p>
+      <pre id="jsonPre"></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+// Dữ liệu giả lập gọn gàng cho 30 ngày (31/10 -> 29/11)
+function genSeries(service) {
+  const arr = [];
+  const start = new Date(2026, 9, 31);
+  for (let i = 0; i < 30; i++) {
+    const d = new Date(start.getTime() + i * 86400000);
+    const label = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+    const dow = d.getDay();
+    const isLast = (i === 29); // Ngày 29/11 có sự cố thực tế
+    const wave = ((i * 7) % 5 - 2) * 0.015;
+    if (service === 'taxi') {
+      const base = (dow === 0 || dow === 6 ? 21800 : 19400) * (1 + wave);
+      const orders = Math.round(isLast ? base * 0.85 : base);
+      arr.push({ label, orders, gmv: orders * 112000, isAlert: isLast });
+    } else {
+      const base = (dow === 0 || dow === 6 ? 15600 : 9400) * (1 + wave);
+      const orders = Math.round(isLast ? base * 0.87 : base);
+      arr.push({ label, orders, gmv: orders * 234000, isAlert: isLast });
+    }
+  }
+  return arr;
+}
+
+const DATA = {
+  taxi: {
+    name: 'VnTaxi',
+    unit: 'cuốc',
+    series: genSeries('taxi'),
+    kpis: [
+      { label: 'Cuốc thành công (29/11)', val: '18.530', diff: '-15,0% so với tuần trước', bad: true },
+      { label: 'Tổng giá trị (GMV)', val: '2,08 tỷ', diff: '-14,8% so với tuần trước', bad: true },
+      { label: 'Tỷ lệ hoàn tất cuốc', val: '66,7%', diff: '-12,8% so với tuần trước', bad: true },
+      { label: 'Khách giao dịch', val: '14.450', diff: '-13,9% so với tuần trước', bad: true }
+    ],
+    aiSummary: [
+      '<b>Tình hình chung:</b> Ngày 29/11 đạt <b>18.530 cuốc (-15,0% so với tuần trước)</b>, GMV <b>2,08 tỷ</b>.',
+      '<b>Nguyên nhân chính:</b> Nhu cầu đặt xe không giảm (lượt mở app vẫn <b>+7%</b>), nhưng tỷ lệ <b>không tìm thấy tài xế (noDriverFound)</b> tăng vọt lên <b>14,8%</b> vào khung 17h–20h, tập trung ở hãng <b>EMDDI</b> và kênh <b>Agribank</b>.',
+      '<b>Cảnh báo thêm:</b> Phát hiện <b>182 cuốc nghi vấn bot</b> (chuyển trạng thái quá nhanh dưới 15 giây) dùng mã giảm giá <code>TAXI50K</code>.'
+    ],
+    factJson: {
+      dich_vu: 'vntaxi',
+      ngay: '2026-11-29',
+      so_cuoc_thanh_cong: 18530,
+      so_voi_tuan_truoc_pct: -15.0,
+      gmv_ty_vnd: 2.08,
+      luot_mo_app_so_voi_tuan_truoc_pct: 7.0,
+      ty_le_hoan_tat_pct: 66.7,
+      ty_le_khong_co_tai_xe_pct: 14.8,
+      diem_nong: 'EMDDI & Agribank (17h-20h)',
+      so_cuoc_nghi_bot: 182
+    },
+    funnel: [
+      { step: '1. Mở ứng dụng (session_trackings)', val: 38100, pct: 100, color: '#20a7c9' },
+      { step: '2. Bấm đặt xe (trips)', val: 27780, pct: 73, color: '#3b82f6' },
+      { step: '3. Có tài xế nhận (noDriverFound = false)', val: 23670, pct: 62, color: '#6366f1' },
+      { step: '4. Hoàn tất & thanh toán (statusNew)', val: 18530, pct: 49, color: '#15803d' }
+    ],
+    dropReasons: [
+      ['Không tìm thấy tài xế (noDriverFound)', '4.110', '14,8%', 'Tăng gấp đôi bình thường (EMDDI)'],
+      ['Tài xế hủy chuyến (cancelByDriver)', '2.470', '8,9%', 'Tập trung giờ mưa 17h–20h'],
+      ['Khách hàng tự hủy', '2.390', '8,6%', 'Do chờ xe quá lâu'],
+      ['Tổng đài hủy & hoàn tiền', '280', '1,0%', 'Bình thường']
+    ],
+    banks: [
+      ['Ví VNPAY', '6.300', '-8,5%'],
+      ['Vietcombank (VCB)', '3.020', '-11,2%'],
+      ['BIDV', '2.220', '-10,4%'],
+      ['Agribank', '2.050', '-26,4% (Giảm mạnh)'],
+      ['VietinBank', '1.600', '-9,1%'],
+      ['Ngân hàng khác', '3.340', '-7,8%']
+    ],
+    partners: [
+      { name: 'GSM (Xanh SM)', orders: 6670, share: 36, diff: '-4,2%', bad: false },
+      { name: 'EMDDI', orders: 5000, share: 27, diff: '-28,6%', bad: true },
+      { name: 'Taxi Mai Linh', orders: 3150, share: 17, diff: '-9,8%', bad: false },
+      { name: 'G7 Taxi', orders: 2220, share: 12, diff: '-11,5%', bad: false },
+      { name: 'Vinasun & Khác', orders: 1490, share: 8, diff: '-5,1%', bad: false }
+    ],
+    promoStats: [
+      ['Tỷ lệ Khách mới (lần đầu / >24 tháng)', '16,5%', 'Ổn định'],
+      ['Tỷ lệ Khách quay lại', '83,5%', 'Nhóm đi đều hàng tuần chiếm 31%'],
+      ['Tỷ lệ đơn dùng Voucher hợp lệ', '34,5%', 'Áp đúng rule discountStatus <> 3'],
+      ['Tiền giảm giá / Tổng GMV (Trợ giá)', '6,6%', 'An toàn (dưới ngưỡng 8%)']
+    ],
+    alerts: [
+      ['Cao', 'Thủng KPI & Vận hành', 'Thiếu tài xế đột biến (noDriverFound 14,8%)', 'EMDDI · Agribank (17h–20h)', 'Làm việc với EMDDI về điều phối giờ mưa'],
+      ['Cao', 'Rủi ro / Gian lận', '182 cuốc nghi vấn Bot trục lợi mã giảm giá', 'Mã TAXI50K (stages 0→6 <15s)', 'Kiểm tra và chặn SĐT vào bảng blacklists'],
+      ['Trung bình', 'Chất lượng dịch vụ', 'Đánh giá 1–2 sao tăng lên 4,9%', 'Hãng EMDDI tại Hà Nội', 'Theo dõi lại chất lượng đón khách']
+    ]
+  },
+
+  film: {
+    name: 'Vé Phim (V1 + V2)',
+    unit: 'đơn',
+    series: genSeries('film'),
+    kpis: [
+      { label: 'Đơn xuất vé thành công (29/11)', val: '13.570', diff: '-13,0% so với tuần trước', bad: true },
+      { label: 'Tổng giá trị (GMV)', val: '3,18 tỷ', diff: '-12,6% so với tuần trước', bad: true },
+      { label: 'Tỷ lệ xuất vé thành công', val: '70,9%', diff: '-13,1% so với tuần trước', bad: true },
+      { label: 'Khách mua vé', val: '12.350', diff: '-12,4% so với tuần trước', bad: true }
+    ],
+    aiSummary: [
+      '<b>Tình hình chung:</b> Ngày Chủ nhật 29/11 xuất thành công <b>13.570 đơn (-13,0% so với tuần trước)</b>, GMV <b>3,18 tỷ</b>.',
+      '<b>Nguyên nhân chính:</b> Nhu cầu xem phim cuối tuần tăng mạnh (lượt chọn ghế <code>PRE_ORDER</code> <b>+11%</b>), nhưng hãng <b>CGV</b> bị lỗi API khung 18h–21h khiến <b>1.416 đơn đã trừ tiền nhưng không xuất được vé</b> (7,4% tổng đơn).',
+      '<b>Cảnh báo thêm:</b> Tỷ lệ gửi tin nhắn/OTT trả mã vé thất bại tăng lên <b>4,1%</b>; ngân sách khuyến mãi ổn định (trợ giá 4,5% GMV).'
+    ],
+    factJson: {
+      dich_vu: 've_phim',
+      ngay: '2026-11-29',
+      so_don_xuat_ve_thanh_cong: 13570,
+      so_voi_tuan_truoc_pct: -13.0,
+      gmv_ty_vnd: 3.18,
+      luot_chon_ghe_so_voi_tuan_truoc_pct: 11.0,
+      don_da_tru_tien_nhung_loi_xuat_ve: 1416,
+      ty_le_loi_xuat_ve_pct: 7.4,
+      diem_nong: 'CGV (18h-21h)',
+      ty_le_loi_gui_tin_nhan_ve_pct: 4.1
+    },
+    funnel: [
+      { step: '1. Chọn ghế / giữ chỗ (PRE_ORDER)', val: 23050, pct: 100, color: '#20a7c9' },
+      { step: '2. Khởi tạo đơn hàng (ORDER)', val: 19140, pct: 83, color: '#3b82f6' },
+      { step: '3. Đã thanh toán (STATUS = payment)', val: 14986, pct: 65, color: '#6366f1' },
+      { step: '4. Xuất vé thành công (ISSUE_STATUS = issued)', val: 13570, pct: 59, color: '#15803d' }
+    ],
+    dropReasons: [
+      ['Hết hạn 10 phút chưa trả tiền (expired)', '3.540', '18,5%', 'Khách đổi ý sau khi chọn ghế'],
+      ['Đã trừ tiền nhưng lỗi xuất vé (ISSUE_STATUS)', '1.416', '7,4%', 'CGV timeout khung 18h–21h'],
+      ['Đơn hoàn tiền đã duyệt (ORDER_REFUND)', '614', '3,2%', 'Phát sinh theo lỗi xuất vé']
+    ],
+    banks: [
+      ['Ví VNPAY', '3.800', '-6,2%'],
+      ['Vietcombank (VCB)', '2.490', '-13,1%'],
+      ['BIDV', '1.830', '-11,5%'],
+      ['Agribank', '1.690', '-15,8%'],
+      ['VietinBank', '1.320', '-10,2%'],
+      ['Ngân hàng khác', '2.440', '-8,9%']
+    ],
+    partners: [
+      { name: 'CGV Cinemas', orders: 5290, share: 39, diff: '-24,5%', bad: true },
+      { name: 'Lotte Cinema', orders: 3260, share: 24, diff: '+4,8%', bad: false },
+      { name: 'BHD Star', orders: 2035, share: 15, diff: '+2,1%', bad: false },
+      { name: 'Galaxy Cinema', orders: 1765, share: 13, diff: '+6,4%', bad: false },
+      { name: 'Beta & Khác', orders: 1220, share: 9, diff: '+9,2%', bad: false }
+    ],
+    promoStats: [
+      ['Tỷ lệ Khách mới (chưa mua trong 24 tháng)', '24,5%', 'Đúng định nghĩa Task 2'],
+      ['Tỷ lệ mua kèm Combo bỏng nước', '29,0%', 'Giúp giá trị đơn tăng từ 203k lên 309k'],
+      ['Tỷ lệ đơn dùng Voucher thành công', '29,5%', 'VNPAY chi 55%, Rạp 25%, Bank 20%'],
+      ['Tiền giảm giá / Tổng GMV (Trợ giá)', '4,5%', 'Hiệu quả tốt (dưới ngưỡng 8%)']
+    ],
+    alerts: [
+      ['Cao', 'Thủng KPI & Kỹ thuật', '1.416 đơn đã trừ tiền nhưng lỗi xuất vé', 'CGV (khung giờ vàng 18h–21h)', 'Kiểm tra API CGV & duyệt hoàn tiền gấp'],
+      ['Trung bình', 'Kỹ thuật gửi mã vé', 'Tỷ lệ lỗi gửi tin nhắn/OTT trả mã vé lên 4,1%', 'Bảng NOTIFY_OTT / NOTIFY_SMS', 'Rà soát lại hàng đợi gửi tin nhắn'],
+      ['Trung bình', 'Rủi ro khuyến mãi', 'Timeout giữ mã giảm giá tăng nhẹ (2,4%)', 'Khung cao điểm 19h–20h', 'Theo dõi tải hệ thống Promotion']
+    ]
+  }
+};
+
+let ACTIVE_TAB = 'eda';
+let TIPS = [];
+const tipBox = document.getElementById('tip');
+function addTip(html) { const i = TIPS.length; TIPS.push(html); return i; }
+function showTip(e, i) {
+  tipBox.innerHTML = TIPS[i];
+  tipBox.style.display = 'block';
+  tipBox.style.left = Math.min(window.innerWidth - 220, e.clientX + 12) + 'px';
+  tipBox.style.top = Math.min(window.innerHeight - 90, e.clientY + 12) + 'px';
+}
+function hideTip() { tipBox.style.display = 'none'; }
+
+function renderTrendChart(series, days, unit) {
+  const sliced = series.slice(30 - days);
+  const W = 900, H = 220, pL = 52, pR = 16, pT = 18, pB = 30;
+  const cW = W - pL - pR, cH = H - pT - pB;
+  const maxY = Math.max(...sliced.map(d => d.orders)) * 1.15;
+  const step = cW / sliced.length;
+  const barW = Math.max(10, Math.min(34, step * 0.58));
+
+  let grid = '', bars = '', labels = '';
+  for (let g = 0; g <= 4; g++) {
+    const val = (maxY / 4) * g;
+    const y = pT + cH - (val / maxY) * cH;
+    grid += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="#edf0f3"/>`;
+    grid += `<text x="${pL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#7a828e">${(val / 1000).toFixed(0)}k</text>`;
+  }
+
+  sliced.forEach((d, i) => {
+    const cx = pL + step * i + step / 2;
+    const h = (d.orders / maxY) * cH;
+    const y = pT + cH - h;
+    const fill = d.isAlert ? '#dc2626' : '#20a7c9';
+    const tid = addTip(`<b>Ngày ${d.label}</b><br/>Hoàn tất: <b>${d.orders.toLocaleString('vi-VN')} ${unit}</b><br/>GMV: ${(d.gmv / 1e9).toFixed(2)} tỷ${d.isAlert ? '<br/><span style="color:#fca5a5;">Giảm bất thường</span>' : ''}`);
+    bars += `<rect x="${cx - barW / 2}" y="${y}" width="${barW}" height="${h}" rx="2" fill="${fill}" opacity="0.88" style="cursor:pointer" onmousemove="showTip(event,${tid})" onmouseleave="hideTip()"/>`;
+    if (days <= 10 || i % 4 === 0 || i === sliced.length - 1) {
+      labels += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#7a828e">${d.label}</text>`;
+    }
+  });
+
+  return `
+    <div class="svg-box"><svg viewBox="0 0 ${W} ${H}">${grid}${bars}${labels}</svg></div>
+    <div class="legend">
+      <span class="leg"><i class="dot" style="background:#20a7c9"></i>Ngày bình thường (di chuột lên cột để xem số chi tiết)</span>
+      <span class="leg"><i class="dot" style="background:#dc2626"></i>Ngày giảm bất thường (29/11)</span>
+    </div>
+  `;
+}
+
+function renderEdaTab() {
+  TIPS = [];
+  const svc = document.getElementById('fService').value;
+  const days = parseInt(document.getElementById('fDays').value, 10);
+  const limit = parseInt(document.getElementById('fLimit').value, 10);
+  const d = DATA[svc];
+
+  document.getElementById('topTitle').textContent = `Superset · Báo cáo Dịch vụ ${d.name}`;
+
+  // 0. Tóm tắt của AI (luôn nằm đầu trang)
+  let html = `
+    <div class="card card-ai">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Tóm tắt nhanh hôm nay do AI viết (từ số liệu SQL)</div>
+          <div class="card-sub">Đọc 3 dòng này là nắm được toàn bộ tình hình ngày 29/11</div>
+        </div>
+        <button class="btn-sm" onclick="openJson()">Xem số liệu SQL gửi cho AI</button>
+      </div>
+      <ul class="ai-list">${d.aiSummary.map(s => `<li>${s}</li>`).join('')}</ul>
+    </div>
+  `;
+
+  if (limit === 3) {
+    html += `<div class="top3-notice"><b>Đang bật chế độ Rút gọn (3 Section nóng nhất):</b> Hệ thống tự giữ lại <b>Section 1 (Toàn cảnh Kinh doanh)</b>, <b>Section 2 (Phễu &amp; Trạng thái)</b> và <b>Section 3 (Cảnh báo bất thường)</b> — tạm ẩn Section 4 và Section 5.</div>`;
+  }
+
+  // Section 1: Toàn cảnh Kinh doanh (luôn hiện)
+  html += `
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <span class="sec-num">Section 1</span><span class="card-title">Toàn cảnh Kinh doanh (Doanh thu, Đơn, Khách)</span>
+          <div class="card-sub">Hôm qua (29/11) bán tốt hay xấu hơn tuần trước? Xu hướng ${days} ngày gần nhất ra sao?</div>
+        </div>
+      </div>
+      <div class="kpi-row">
+        ${d.kpis.map(k => `
+          <div class="kpi">
+            <div class="kpi-label">${k.label}</div>
+            <div class="kpi-val">${k.val}</div>
+            <div class="kpi-diff ${k.bad ? 'down' : 'up'}">${k.diff}</div>
+          </div>
+        `).join('')}
+      </div>
+      ${renderTrendChart(d.series, days, d.unit)}
+    </div>
+  `;
+
+  // Section 2: Phễu khách hàng & Trạng thái giao dịch (luôn hiện)
+  html += `
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <span class="sec-num">Section 2</span><span class="card-title">Phễu chuyển đổi &amp; Trạng thái giao dịch</span>
+          <div class="card-sub">Khách từ lúc mở dịch vụ đến lúc hoàn tất bị rơi ở bước nào? Nguyên nhân mất đơn là gì?</div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div>
+          <div class="sub-title">Phễu 4 bước ngày 29/11</div>
+          <div class="bar-list">
+            ${d.funnel.map(f => `
+              <div>
+                <div class="bar-item-top"><span>${f.step}</span><b>${f.val.toLocaleString('vi-VN')} (${f.pct}%)</b></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${f.pct}%;background:${f.color};"></div></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="sub-title">Nguyên nhân các đơn không thành công</div>
+          <table>
+            <thead><tr><th>Nguyên nhân</th><th class="num">Số đơn</th><th class="num">Tỷ lệ</th><th>Ghi chú</th></tr></thead>
+            <tbody>
+              ${d.dropReasons.map(r => `<tr><td><b>${r[0]}</b></td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td>${r[3]}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Section 3: Cảnh báo bất thường & Khoanh vùng nguyên nhân (luôn hiện)
+  html += `
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <span class="sec-num">Section 3</span><span class="card-title">Cảnh báo bất thường &amp; Khoanh vùng nguyên nhân</span>
+          <div class="card-sub">3 nhóm cảnh báo tự động: Thủng ngưỡng KPI · Sự cố vận hành/kỹ thuật · Rủi ro gian lận</div>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Mức độ</th><th>Nhóm cảnh báo</th><th>Vấn đề phát hiện</th><th>Tập trung ở đâu</th><th>Gợi ý xử lý</th></tr></thead>
+        <tbody>
+          ${d.alerts.map(a => `
+            <tr>
+              <td><span class="tag ${a[0] === 'Cao' ? 'tag-high' : 'tag-med'}">${a[0]}</span></td>
+              <td>${a[1]}</td>
+              <td><b>${a[2]}</b></td>
+              <td>${a[3]}</td>
+              <td>${a[4]}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  // Section 4 & Section 5 (chỉ hiện khi chọn Đầy đủ 5 Section)
+  if (limit === 5) {
+    html += `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <span class="sec-num">Section 4</span><span class="card-title">Cơ cấu Kênh Ngân hàng &amp; Đối tác</span>
+            <div class="card-sub">Kênh Ví/Big4 nào và Đối tác nào đang kéo doanh thu đi lên hay đi xuống?</div>
+          </div>
+        </div>
+        <div class="two-col">
+          <div>
+            <div class="sub-title">Theo Kênh Ngân hàng (dùng chung mọi dịch vụ)</div>
+            <table>
+              <thead><tr><th>Kênh / Ngân hàng</th><th class="num">Số đơn</th><th class="num">So với tuần trước</th></tr></thead>
+              <tbody>
+                ${d.banks.map(b => `<tr><td><b>${b[0]}</b></td><td class="num">${b[1]}</td><td class="num ${b[2].includes('-') ? 'down' : 'up'}">${b[2]}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div class="sub-title">Theo Đối tác (riêng từng dịch vụ)</div>
+            <div class="bar-list">
+              ${d.partners.map(p => `
+                <div>
+                  <div class="bar-item-top">
+                    <span><b>${p.name}</b> (${p.share}%)</span>
+                    <span class="${p.bad ? 'down' : 'flat'}"><b>${p.orders.toLocaleString('vi-VN')}</b> (${p.diff})</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${p.share * 2.1}%;background:${p.bad ? '#dc2626' : '#20a7c9'};"></div></div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Section 5: Khách hàng & Voucher
+    html += `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <span class="sec-num">Section 5</span><span class="card-title">Khách hàng &amp; Hiệu quả Voucher</span>
+            <div class="card-sub">Tỷ lệ khách mới / quay lại, tỷ lệ dùng mã hợp lệ và mức trợ giá có an toàn không?</div>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Chỉ số</th><th class="num">Giá trị (29/11)</th><th>Nhận xét nhanh</th></tr></thead>
+          <tbody>
+            ${d.promoStats.map(p => `<tr><td><b>${p[0]}</b></td><td class="num"><b>${p[1]}</b></td><td>${p[2]}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  document.getElementById('mainArea').innerHTML = html;
+}
+
+function renderScaleTab() {
+  document.getElementById('topTitle').textContent = 'Superset · Lớp 2: Toàn cảnh Đa dịch vụ & Giám sát Cảnh báo Kinh doanh';
+  document.getElementById('mainArea').innerHTML = `
+    <div class="top3-notice">
+      <b>Phân tách giám sát (0% trùng lặp):</b> <b>Apache Superset</b> chỉ giám sát <b>Sức khỏe Kinh doanh &amp; Cảnh báo Đa dịch vụ</b> (cho Lãnh đạo/PO/Ops, đọc từ 2 bảng <code>agent_daily_metrics_unified</code> &amp; <code>agent_alert_logs</code>). Toàn bộ thông số kỹ thuật AI (Trace LangGraph, Latency SQL/LLM, Fact-Check Retry, Chi phí Token) nằm độc quyền trên <b>Langfuse (Self-hosted)</b> cho đội AI Engineer.
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <span class="sec-num">Khối 1</span><span class="card-title">Ma trận Sức khỏe Đa dịch vụ (Chứng minh Scale — 0 dòng sửa code lõi)</span>
+          <div class="card-sub">Chưa cần chờ Data Mart vật lý: mỗi dịch vụ cắm 1 <b>Service Pack</b> (<code>service_config.yaml</code> + bộ 5 SQL chuẩn Logical Output Contract, hỗ trợ sinh nháp bởi Task 4) vào chung 1 lõi LangGraph</div>
+        </div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-label">Dịch vụ đang chạy chung 1 lõi</div>
+          <div class="kpi-val">4 dịch vụ</div>
+          <div class="kpi-diff up">0 dòng sửa code lõi khi onboard</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Tổng GMV đã cập nhật (29/11)</div>
+          <div class="kpi-val">11,46 tỷ</div>
+          <div class="kpi-diff down">Taxi &amp; Phim giảm mạnh cuối tuần</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Cảnh báo kinh doanh mức Cao</div>
+          <div class="kpi-val">3 cảnh báo</div>
+          <div class="kpi-diff down">2 ở VnTaxi · 1 ở Vé Phim</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Trạng thái dữ liệu ngày 29/11</div>
+          <div class="kpi-val">3 / 4 sẵn sàng</div>
+          <div class="kpi-diff flat">Xe khách tạm hoãn do ETL nguồn chậm</div>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Dịch vụ</th>
+            <th>Thư mục Service Pack (Plug-in)</th>
+            <th>Sửa code lõi?</th>
+            <th class="num">GMV (29/11)</th>
+            <th class="num">% WoW đơn</th>
+            <th>Trạng thái dữ liệu</th>
+            <th>Sức khỏe kinh doanh</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><b>VnTaxi</b></td><td><code>services/vntaxi/</code> (YAML + 5 SQL)</td><td><span class="tag tag-ok">Không (0 dòng)</span></td><td class="num">2,08 tỷ</td><td class="num down"><b>-15,0%</b></td><td><span class="tag tag-ok">Đã cập nhật</span></td><td><span class="tag tag-high">2 cảnh báo Cao</span></td></tr>
+          <tr><td><b>Vé Phim</b></td><td><code>services/film/</code> (YAML + 5 SQL)</td><td><span class="tag tag-ok">Không (0 dòng)</span></td><td class="num">3,18 tỷ</td><td class="num down"><b>-13,0%</b></td><td><span class="tag tag-ok">Đã cập nhật</span></td><td><span class="tag tag-high">1 cảnh báo Cao</span></td></tr>
+          <tr><td><b>Vé máy bay</b></td><td><code>services/flight/</code> (YAML + 5 SQL)</td><td><span class="tag tag-ok">Không (0 dòng)</span></td><td class="num">6,20 tỷ</td><td class="num up"><b>+4,2%</b></td><td><span class="tag tag-ok">Đã cập nhật</span></td><td><span class="tag tag-ok">Ổn định</span></td></tr>
+          <tr><td><b>Xe khách</b></td><td><code>services/bus/</code> (YAML + 5 SQL)</td><td><span class="tag tag-ok">Không (0 dòng)</span></td><td class="num flat">—</td><td class="num flat">—</td><td><span class="tag tag-med">Chờ dữ liệu nguồn</span></td><td><span class="tag tag-med">Tạm hoãn báo cáo</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <span class="sec-num">Khối 2</span><span class="card-title">Giám sát Cảnh báo Kinh doanh Đa dịch vụ (từ bảng <code>agent_alert_logs</code>)</span>
+          <div class="card-sub">Tổng hợp mọi điểm nóng kinh doanh/vận hành đang mở xuyên suốt hệ sinh thái VNPAY và theo dõi tần suất cảnh báo 30 ngày để tinh chỉnh ngưỡng SLA trong YAML</div>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Dịch vụ</th>
+            <th>Mức độ</th>
+            <th>Vấn đề kinh doanh / vận hành</th>
+            <th>Điểm nóng</th>
+            <th>Bộ phận xử lý</th>
+            <th class="num">Số lần lặp (30N)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>VnTaxi</b></td>
+            <td><span class="tag tag-high">Cao</span></td>
+            <td>Thiếu tài xế đột biến (<code>noDriverFound</code> 14,8%)</td>
+            <td>EMDDI · Agribank (17h–20h)</td>
+            <td>[Ops / Partner]</td>
+            <td class="num">4 lần</td>
+          </tr>
+          <tr>
+            <td><b>VnTaxi</b></td>
+            <td><span class="tag tag-high">Cao</span></td>
+            <td>182 cuốc nghi vấn Bot trục lợi mã giảm giá</td>
+            <td>Mã <code>TAXI50K</code> (stages &lt;15s)</td>
+            <td>[Risk]</td>
+            <td class="num">2 lần</td>
+          </tr>
+          <tr>
+            <td><b>Vé Phim</b></td>
+            <td><span class="tag tag-high">Cao</span></td>
+            <td>1.416 đơn đã trừ tiền nhưng lỗi xuất vé (7,4%)</td>
+            <td>CGV (khung 18h–21h)</td>
+            <td>[Tech / Partner]</td>
+            <td class="num">3 lần</td>
+          </tr>
+          <tr>
+            <td><b>Vé Phim</b></td>
+            <td><span class="tag tag-med">Trung bình</span></td>
+            <td>Lỗi gửi tin nhắn/OTT trả mã vé tăng lên 4,1%</td>
+            <td><code>NOTIFY_OTT / SMS</code></td>
+            <td>[Tech]</td>
+            <td class="num">5 lần <em>(cần rà SLA)</em></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <span class="sec-num">Khối 3</span><span class="card-title">Logical Output Contract — Vì sao 2 DB rất khác nhau chạy chung 1 lõi mà chưa cần Data Mart vật lý?</span>
+          <div class="card-sub">Mỗi file SQL trong Service Pack đọc thẳng bảng nguồn trên Trino nhưng bắt buộc trả ra đúng 6 nhóm cột đầu ra chuẩn để Core Engine &amp; Superset đọc đồng nhất</div>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Khái niệm chung (Output Contract)</th><th>Trong SQL của VnTaxi (<code>services/vntaxi/sql/</code>)</th><th>Trong SQL của Vé Phim (<code>services/film/sql/</code>)</th></tr></thead>
+        <tbody>
+          <tr><td><b>Thời gian (giờ VN)</b></td><td><code>createdAt + 7 tiếng</code> (vì Mongo lưu UTC)</td><td><code>CREATED_DATE</code></td></tr>
+          <tr><td><b>Đơn thành công</b></td><td>Luật <code>statusNew</code> (GSM 5/6/7 + autoPay)</td><td><code>STATUS = 'payment'</code> và <code>ISSUE_STATUS = 'issued'</code></td></tr>
+          <tr><td><b>Lý do mất đơn</b></td><td><code>noDriverFound</code>, tài xế hủy, khách hủy</td><td>Hết hạn <code>expired</code>, lỗi xuất vé, hoàn tiền</td></tr>
+          <tr><td><b>Voucher hợp lệ</b></td><td><code>discountStatus &lt;&gt; 3</code> và <code>discountAmount &gt; 0</code></td><td><code>PROMOTION_STATUS = 'commit'</code></td></tr>
+          <tr><td><b>Kênh Ngân hàng</b></td><td><code>bankId</code> → Ví VNPAY / Big4 / Khác</td><td><code>BANK_ID</code> → Ví VNPAY / Big4 / Khác</td></tr>
+          <tr><td><b>Đối tác cung cấp</b></td><td>Hãng xe (<code>companyCode</code>: GSM, EMDDI...)</td><td>Cụm rạp (<code>VENDOR_NAME</code>: CGV, Lotte...)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function setTab(t) {
+  ACTIVE_TAB = t;
+  document.getElementById('tabBtn-eda').classList.toggle('active', t === 'eda');
+  document.getElementById('tabBtn-scale').classList.toggle('active', t === 'scale');
+  document.getElementById('sidebar').style.display = t === 'eda' ? 'flex' : 'none';
+  render();
+}
+
+function render() {
+  if (ACTIVE_TAB === 'eda') renderEdaTab();
+  else renderScaleTab();
+}
+
+function openJson() {
+  const svc = document.getElementById('fService').value;
+  document.getElementById('modalTitle').textContent = 'Dữ liệu SQL nén gọn gửi cho AI đọc (chống bịa số)';
+  document.getElementById('modalDesc').innerHTML = 'AI <b>không</b> đọc hàng chục nghìn dòng giao dịch. SQL tính sẵn đúng ~10 con số dưới đây, AI chỉ đọc để viết thành 3 dòng nhận xét ở đầu trang:';
+  document.getElementById('jsonPre').textContent = JSON.stringify(DATA[svc].factJson, null, 2);
+  document.getElementById('jsonModal').classList.add('open');
+}
+function closeJson() { document.getElementById('jsonModal').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeJson(); });
+
+render();
+</script>
+</body>
+</html>
