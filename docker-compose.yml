@@ -1,0 +1,62 @@
+# ============================================================================
+# VNPAY Service AI Hub — Root Docker Compose Orchestration
+# Usage (from repository root):
+#   docker compose up -d          # Start Mock Postgres (:5433) + A2A Web Hub (:8000)
+#   docker compose stop           # Stop cleanly (preserves all DB data)
+#   docker compose up -d --build  # Rebuild A2A Web Hub after code changes
+# ============================================================================
+
+services:
+  vnpay-mock-postgres:
+    image: postgres:16-alpine
+    container_name: vnpay-mock-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${PG_ADMIN_USER:-vnpay_admin}
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD:-vnpay_demo_password}
+      POSTGRES_DB: ${PG_DB:-vnpay_lakehouse}
+      TZ: UTC
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+      - vnpay_mock_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_ADMIN_USER:-vnpay_admin} -d ${PG_DB:-vnpay_lakehouse}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - openmetadata_net
+
+  vnpay-ai-hub:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vnpay-ai-hub
+    restart: unless-stopped
+    depends_on:
+      vnpay-mock-postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      PG_HOST: vnpay-mock-postgres
+      PG_PORT: "5432"
+      OPENMETADATA_BASE_URL: http://openmetadata_server:8585/api/v1
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./services:/app/services
+      - ./knowledge:/app/knowledge
+      - ./.runtime:/app/.runtime
+    networks:
+      - openmetadata_net
+
+volumes:
+  vnpay_mock_pgdata:
+
+networks:
+  openmetadata_net:
+    external: true
+    name: openmetadata-docker_app_net
