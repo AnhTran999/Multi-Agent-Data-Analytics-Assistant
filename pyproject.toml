@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "analytics-ai"
+version = "1.0.0"
+description = "Multi-Agent Operational EDA Report, A2A Multi-Agent Chatbot & OpenMetadata Onboarding Pipeline"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]

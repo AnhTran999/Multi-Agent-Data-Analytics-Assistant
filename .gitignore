@@ -1,0 +1,22 @@
+# Secrets & local environment
+.env
+*.local.env
+
+# Python virtual environments & build caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+src/*.egg-info/
+.pytest_cache/
+
+# Local runtime artifacts (logs, daily cache, intermediate onboarding JSON)
+.runtime/
+Context/
+data_schemas/*.xlsx
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/

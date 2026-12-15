@@ -1,0 +1,39 @@
+service_id: "taxi"
+display_name: "CityTaxi"
+unit_label: "cuốc"
+timezone: "Asia/Ho_Chi_Minh"
+schedule_cron: "0 6 * * *"
+
+data_readiness:
+  check_sql: >
+    SELECT
+      COUNT(*) AS row_count,
+      MAX(created_at + INTERVAL '7 hours') AS latest_vn_ts
+    FROM taxi.trips
+    WHERE DATE(created_at + INTERVAL '7 hours') = DATE %(report_date)s
+  min_rows: 10
+
+sla_thresholds:
+  wow_drop_pct: -12.0
+  no_driver_found_max_pct: 8.0
+  driver_cancel_max_pct: 8.0
+  low_rating_max_pct: 4.0
+  bot_stage_max_sec: 15
+  subsidy_gmv_cap_pct: 8.0
+
+section_base_scores:
+  S1: 70
+  S2: 56
+  S3: 60
+  S4: 54
+  S5: 50
+
+always_include_sections: ["S1"]
+
+prompt_context: >
+  Dịch vụ CityTaxi (đơn vị: cuốc xe). Chú ý tách rõ nguyên nhân thiếu tài xế (no_driver_found)
+  và tài xế hủy (cancel_by_driver) so với nhu cầu mở app (session_trackings); đặc biệt lưu ý
+  hãng CITYCAB, kênh NovaBank và tín hiệu gian lận bot dùng mã TAXI50K.
+
+superset_dashboard_url: "http://localhost:8000/#report?service_id=taxi"
+custom_sections: []
